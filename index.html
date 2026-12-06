@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kanji Rush BJT</title>
+<style>
+:root{--bg:#e9eef7;--card:#fff;--ink:#14203b;--mute:#5a6884;--line:#cfd7e6;--acc:#2f5bd8;--accink:#fff;--ok:#17794f;--okbg:#d9f1e5;--bad:#b83232;--badbg:#f7dcdc;--gold:#b87a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1424;--card:#172138;--ink:#e8edf8;--mute:#9aa8c6;--line:#2c3856;--acc:#6f93ff;--accink:#0d1424;--ok:#5fd39b;--okbg:#14382a;--bad:#ff8c8c;--badbg:#3d1d22;--gold:#f0b74a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1424;--card:#172138;--ink:#e8edf8;--mute:#9aa8c6;--line:#2c3856;--acc:#6f93ff;--accink:#0d1424;--ok:#5fd39b;--okbg:#14382a;--bad:#ff8c8c;--badbg:#3d1d22;--gold:#f0b74a}
+*{box-sizing:border-box}
+button,input,select,textarea{font-family:inherit}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Be Vietnam Pro",Roboto,"Helvetica Neue",Arial,"Noto Sans","Noto Sans JP","Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif;line-height:1.5;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 32px}
+h1{font-size:26px;margin:8px 0 4px;letter-spacing:.02em}
+p{margin:0 0 12px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:12px 18px;font-weight:700;width:100%;margin-top:10px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hud{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:8px}
+.hud small{color:var(--mute);font-weight:400}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .1s linear}
+.bar.low i{background:var(--bad)}
+.q{text-align:center;padding:26px 12px}
+.q .ask{color:var(--mute);font-size:14px;margin-bottom:6px}
+.q .big{font-size:44px;font-weight:700;line-height:1.25;word-break:keep-all}
+.q .big.sm{font-size:26px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;font-size:18px;display:flex;gap:12px;align-items:center}
+.opt b{color:var(--mute);font-weight:400;font-size:13px;min-width:14px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.info{min-height:48px;margin-top:12px;font-size:15px;color:var(--mute);text-align:center}
+.info strong{color:var(--ink)}
+.combo{color:var(--gold)}
+.score{font-size:54px;font-weight:700;text-align:center;margin:4px 0}
+.row{display:flex;justify-content:space-around;text-align:center;margin:8px 0 14px}
+.row div span{display:block;font-size:12px;color:var(--mute)}
+.miss{display:grid;gap:8px;margin-top:10px}
+.miss div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.miss b{font-size:20px}
+.hide{display:none}
+.cardw{text-align:center}.cardw .k{font-size:52px;font-weight:700;line-height:1.2}.cardw .r{font-size:24px;margin-top:4px}.cardw .h{color:var(--acc);font-weight:700;margin-top:10px}.cardw .m{font-size:18px;margin-top:4px}
+.sp{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-top:12px}
+#big[data-a="1"]{cursor:pointer;color:var(--acc)}
+.two{display:grid;gap:10px;margin-top:6px}
+input.t{width:100%;font:inherit;font-size:22px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input.t:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.g{display:grid;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="s-start">
+    <h1>Kanji Rush BJT</h1>
+    <p>22 từ vựng nghe hiểu BJT, có âm thanh tiếng Nhật.</p>
+    <div class="card">
+      <p><strong>Học hết 22 từ</strong></p>
+      <p>Không giới hạn thời gian, sai không sao. Mỗi từ được giới thiệu một lần (chữ, cách đọc, Hán Việt, nghĩa, âm thanh), rồi hỏi bằng nhiều kiểu. Từ bạn trả lời sai sẽ quay lại cho đến khi đúng 2 lần. Xong khi đã thuộc cả 22 từ.</p>
+      <button class="btn" id="goStudy">Bắt đầu học</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <p><strong>Thử thách 60 giây</strong></p>
+      <p>Trả lời nhanh để lấy điểm và combo. Dùng để kiểm tra sau khi đã học.</p>
+      <p id="bestline"></p>
+      <button class="btn alt" id="goRush">Chơi thử thách</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <p><strong>Luyện viết</strong></p>
+      <p>Gõ chữ kanji từ nghĩa tiếng Việt, rồi điền từ vào câu công việc. Cần bàn phím tiếng Nhật (IME): gõ cách đọc rồi chọn chữ kanji. Sai thì gõ lại đáp án để ghi nhớ. Xong khi viết đúng cả 22 từ.</p>
+      <button class="btn alt" id="goWrite">Luyện viết</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <p><strong>Luyện nói</strong></p>
+      <p>Nghe câu mẫu rồi đọc to, game nhận diện giọng nói để chấm độ khớp. Nên dùng Chrome và cho phép micro. Xong khi đã đọc đạt cả 22 câu.</p>
+      <button class="btn alt" id="goSpeak">Luyện nói</button>
+    </div>
+    <button class="btn alt" id="snd">Âm thanh: Bật</button>
+    <p id="audioNote" style="margin-top:10px"></p>
+  </section>
+
+  <section id="s-card" class="hide">
+    <div class="hud"><span id="cprog"></span><span>Từ mới</span></div>
+    <div class="bar"><i id="cbar"></i></div>
+    <div class="card cardw">
+      <div class="k" id="ck"></div><div class="r" id="cr"></div>
+      <div class="h" id="ch"></div><div class="m" id="cm"></div>
+      <button class="sp" id="csay">Nghe lại</button>
+    </div>
+    <button class="btn" id="cgo">Kiểm tra từ này</button>
+  </section>
+
+  <section id="s-play" class="hide">
+    <div class="hud"><span id="sc"></span><span id="cb" class="combo"></span><span id="tm"></span></div>
+    <div class="bar" id="bar"><i id="bari"></i></div>
+    <div class="card q"><div class="ask" id="ask"></div><div class="big" id="big"></div></div>
+    <div class="opts" id="opts"></div>
+    <div class="info" id="info"></div>
+  </section>
+
+  <section id="s-drill" class="hide">
+    <div class="hud"><span id="dp"></span><span id="dn"></span></div>
+    <div class="bar"><i id="dbar"></i></div>
+    <div class="card q"><div class="ask" id="dask"></div><div class="big sm" id="dbig"></div><div class="info" id="dsub"></div></div>
+    <div class="g">
+      <div id="wbox" class="g">
+        <input class="t" id="dinp" lang="ja" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ chữ kanji tại đây">
+        <button class="btn" id="dchk">Kiểm tra</button>
+        <button class="btn alt" id="dhint">Gợi ý</button>
+      </div>
+      <div id="sbox" class="g hide">
+        <button class="btn" id="dmic">Bấm để nói</button>
+        <div class="info" id="heard"></div>
+        <div id="self" class="g hide">
+          <button class="btn alt" id="spass">Máy nhận sai nhưng tôi đã đọc đúng</button>
+          <button class="btn alt" id="sskip">Bỏ qua từ này</button>
+        </div>
+      </div>
+      <button class="btn alt" id="dsay">Nghe</button>
+      <div class="info" id="dres"></div>
+      <button class="btn hide" id="dnx">Tiếp tục</button>
+      <button class="btn alt" id="dmenu">Về menu</button>
+    </div>
+  </section>
+
+  <section id="s-end" class="hide">
+    <h1 id="etitle"></h1>
+    <div class="card">
+      <div class="score" id="fscore">0</div>
+      <div class="row">
+        <div><b id="facc"></b><span id="l1"></span></div>
+        <div><b id="fcombo"></b><span id="l2"></span></div>
+        <div><b id="fbest"></b><span id="l3"></span></div>
+      </div>
+      <p id="missTitle"></p>
+      <div class="miss" id="miss"></div>
+      <div class="two">
+        <button class="btn" id="again">Chơi lại</button>
+        <button class="btn alt hide" id="again2">Chơi lại chỉ với từ đã sai</button>
+        <button class="btn alt" id="menu">Về menu</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+const W=[
+["朝礼","ちょうれい","triều lễ","Họp đầu giờ sáng"],
+["上司","じょうし","thượng ty","Cấp trên"],
+["部下","ぶか","bộ hạ","Cấp dưới"],
+["展示会","てんじかい","triển thị hội","Triển lãm"],
+["撤収","てっしゅう","triệt thu","Thu dọn, rút đi sau sự kiện"],
+["補填","ほてん","bổ điền","Bù đắp phần thiếu"],
+["処理","しょり","xử lý","Xử lý"],
+["議事録","ぎじろく","nghị sự lục","Biên bản họp"],
+["発言","はつげん","phát ngôn","Phát biểu"],
+["許可","きょか","hứa khả","Cho phép"],
+["決算報告","けっさんほうこく","quyết toán báo cáo","Báo cáo quyết toán"],
+["補佐","ほさ","bổ tá","Phụ tá, hỗ trợ"],
+["顧客","こきゃく","cố khách","Khách hàng"],
+["苦情","くじょう","khổ tình","Khiếu nại"],
+["謝罪","しゃざい","tạ tội","Xin lỗi"],
+["依頼","いらい","ỷ lại","Yêu cầu, nhờ vả"],
+["契約","けいやく","khế ước","Hợp đồng"],
+["陳情","ちんじょう","trần tình","Kiến nghị gửi cơ quan"],
+["一本締め","いっぽんじめ","nhất bản đế","Vỗ tay một nhịp kết thúc sự kiện"],
+["万歳三唱","ばんざいさんしょう","vạn tuế tam xướng","Hô banzai ba lần"],
+["歓談","かんだん","hoan đàm","Trò chuyện thân mật"],
+["乾杯","かんぱい","can bôi","Nâng ly"]
+];
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const ALL=W.map((_,i)=>i);
+function getBest(){try{return +localStorage.getItem("kr_best")||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem("kr_best",String(v))}catch(e){}}
+let S=null,sound=true,ja=null;
+const hasTTS="speechSynthesis" in window;
+function loadV(){if(!hasTTS)return;ja=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}
+if(hasTTS){loadV();speechSynthesis.onvoiceschanged=loadV}
+setTimeout(()=>{$("audioNote").textContent=!hasTTS?"Trình duyệt này không hỗ trợ đọc âm thanh. Bạn vẫn học được bằng chữ.":(ja?"":"Thiết bị chưa báo có giọng tiếng Nhật. Nếu không nghe thấy tiếng, hãy cài giọng Japanese trong phần cài đặt giọng nói của thiết bị.")},900);
+function say(i){if(!hasTTS)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(W[i][1]);u.lang="ja-JP";if(ja)u.voice=ja;u.rate=.8;speechSynthesis.speak(u)}
+function show(id){["s-start","s-card","s-play","s-drill","s-end"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+$("snd").onclick=()=>{sound=!sound;$("snd").textContent="Âm thanh: "+(sound?"Bật":"Tắt")};
+
+/* ---- câu hỏi dùng chung ---- */
+function ask(i){
+  show("s-play");S.lock=false;
+  let t;
+  if(S.mode==="study"){const ts=[0,1,2,3].filter(x=>x!==S.lt[i]);t=ts[rnd(ts.length)];S.lt[i]=t}else t=rnd(4);
+  const w=W[i],pf=[0,0,3,-1][t],af=[3,1,0,0][t];
+  const others=shuf(ALL.filter(k=>k!==i&&W[k][af]!==w[af])).slice(0,3);
+  const opts=shuf([i].concat(others));
+  S.Q={i:i,opts:opts,af:af,ans:opts.indexOf(i),t:t};
+  $("ask").textContent=["Nghĩa là gì?","Đọc thế nào?","Chữ nào?","Nghe và chọn chữ đúng"][t];
+  const b=$("big");
+  if(t===3){b.textContent="Nghe lại";b.className="big sm";b.dataset.a="1";say(i)}
+  else{b.textContent=w[pf];b.className="big"+(t===2||w[pf].length>5?" sm":"");b.dataset.a="0"}
+  $("opts").innerHTML=opts.map((k,j)=>'<button class="opt" data-j="'+j+'"><b>'+(j+1)+'</b><span>'+W[k][af]+'</span></button>').join("");
+  $("info").innerHTML="";hud();
+}
+$("big").onclick=()=>{if(S&&S.Q&&S.Q.t===3)say(S.Q.i)};
+function mult(){return 1+Math.min(2,Math.floor(S.combo/3))}
+function hud(){
+  if(S.mode==="study"){
+    $("sc").textContent="Đã thuộc "+S.mast+"/"+W.length;$("cb").textContent="";$("tm").textContent="Câu "+(S.n+1);
+    $("bari").style.width=S.mast/W.length*100+"%";$("bar").classList.remove("low");
+  }else{
+    $("sc").textContent=S.score+" điểm";
+    $("cb").textContent=S.combo>1?"Combo "+S.combo+" (x"+mult()+")":"";
+    $("tm").textContent=Math.ceil(S.t)+" giây";
+    $("bari").style.width=Math.min(100,S.t/60*100)+"%";$("bar").classList.toggle("low",S.t<=10);
+  }
+}
+function infoLine(w){return "<strong>"+w[0]+"</strong> ・ "+w[1]+" ・ "+w[2]+" ・ "+w[3]}
+function pick(j){
+  if(!S||S.lock||(S.mode==="rush"&&S.t<=0))return;
+  S.lock=true;S.n++;
+  const Q=S.Q,w=W[Q.i],btns=$("opts").children,good=j===Q.ans;
+  btns[Q.ans].classList.add("ok");if(!good)btns[j].classList.add("no");
+  if(S.mode==="study"){
+    S.ok+=good?1:0;
+    if(good){S.c[Q.i]++;if(S.c[Q.i]>=2)S.mast++;else S.queue.splice(Math.min(S.queue.length,6),0,Q.i)}
+    else{S.c[Q.i]=0;S.miss[Q.i]=(S.miss[Q.i]||0)+1;S.queue.splice(Math.min(S.queue.length,3),0,Q.i)}
+    $("info").innerHTML=infoLine(w)+'<br><button class="sp" id="rep">Nghe</button> <button class="btn" id="nx" style="width:auto;margin-left:6px">Tiếp tục</button>';
+    $("rep").onclick=()=>say(Q.i);$("nx").onclick=nextStudy;$("nx").focus();
+    if(sound&&Q.t!==3)say(Q.i);
+    hud();return;
+  }
+  let delay=650;
+  if(good){S.ok++;S.combo++;S.maxc=Math.max(S.maxc,S.combo);S.score+=10*mult();if(S.combo%5===0)S.t=Math.min(60,S.t+3)}
+  else{S.combo=0;S.t=Math.max(0,S.t-3);S.miss[Q.i]=1;delay=1400}
+  $("info").innerHTML=infoLine(w);if(sound)say(Q.i);hud();
+  setTimeout(()=>{if(S&&S.mode==="rush"&&S.t>0)nextRush()},delay);
+}
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(b)pick(+b.dataset.j)};
+document.addEventListener("keydown",e=>{
+  if($("s-play").classList.contains("hide"))return;
+  if(e.key>="1"&&e.key<="4")pick(+e.key-1);
+});
+
+/* ---- chế độ học ---- */
+function startStudy(){
+  S={mode:"study",queue:shuf(ALL),c:W.map(()=>0),lt:W.map(()=>-1),seen:new Set(),mast:0,ok:0,n:0,miss:{},lock:false};
+  nextStudy();
+}
+function nextStudy(){
+  if(S.mast>=W.length)return endStudy();
+  const i=S.queue.shift();
+  if(!S.seen.has(i)){S.seen.add(i);showCard(i)}else ask(i);
+}
+function showCard(i){
+  const w=W[i];show("s-card");
+  $("cprog").textContent="Đã thuộc "+S.mast+"/"+W.length;$("cbar").style.width=S.mast/W.length*100+"%";
+  $("ck").textContent=w[0];$("cr").textContent=w[1];$("ch").textContent="Hán Việt: "+w[2];$("cm").textContent=w[3];
+  $("csay").onclick=()=>say(i);$("cgo").onclick=()=>ask(i);
+  if(sound)say(i);
+}
+function endStudy(){
+  show("s-end");$("etitle").textContent="Đã thuộc cả "+W.length+" từ";
+  $("fscore").textContent=W.length+"/"+W.length;
+  $("facc").textContent=S.n?Math.round(S.ok/S.n*100)+"%":"0%";$("l1").textContent="Chính xác";
+  $("fcombo").textContent=S.n;$("l2").textContent="Số câu đã làm";
+  const m=Object.keys(S.miss).map(Number).sort((a,b)=>S.miss[b]-S.miss[a]);
+  $("fbest").textContent=m.length;$("l3").textContent="Từ từng sai";
+  $("missTitle").textContent=m.length?"Từ bạn hay sai, nên nghe lại và ôn thêm":"Không sai từ nào. Rất tốt!";
+  $("miss").innerHTML=m.map(i=>{const w=W[i];return "<div><b>"+w[0]+"</b> "+w[1]+" (sai "+S.miss[i]+" lần)<br>"+w[2]+" ・ "+w[3]+"</div>"}).join("");
+  $("again").textContent="Học lại từ đầu";$("again").onclick=startStudy;$("again2").classList.add("hide");
+}
+
+/* ---- thử thách 60 giây ---- */
+function startRush(pool){
+  S={mode:"rush",pool:pool,t:60,score:0,combo:0,maxc:0,ok:0,n:0,miss:{},last:-1,lock:false};
+  nextRush();clearInterval(S.iv);
+  S.iv=setInterval(()=>{S.t=Math.max(0,S.t-0.1);hud();if(S.t<=0)endRush()},100);
+}
+function nextRush(){
+  let i;do{i=S.pool[rnd(S.pool.length)]}while(i===S.last&&S.pool.length>1);
+  S.last=i;ask(i);
+}
+function endRush(){
+  clearInterval(S.iv);
+  const b=Math.max(getBest(),S.score);setBest(b);
+  show("s-end");$("etitle").textContent="Hết giờ";$("fscore").textContent=S.score;
+  $("facc").textContent=S.n?Math.round(S.ok/S.n*100)+"%":"0%";$("l1").textContent="Chính xác";
+  $("fcombo").textContent=S.maxc;$("l2").textContent="Combo cao nhất";
+  $("fbest").textContent=b;$("l3").textContent="Điểm cao nhất";
+  const m=Object.keys(S.miss).map(Number);S.missList=m;
+  $("missTitle").textContent=m.length?"Từ cần ôn lại ("+m.length+")":"Không sai từ nào. Rất tốt!";
+  $("miss").innerHTML=m.map(i=>{const w=W[i];return "<div><b>"+w[0]+"</b> "+w[1]+"<br>"+w[2]+" ・ "+w[3]+"</div>"}).join("");
+  $("again").textContent="Chơi lại";$("again").onclick=()=>startRush(ALL);
+  $("again2").classList.toggle("hide",m.length<4);$("again2").onclick=()=>startRush(S.missList.slice());
+}
+$("goStudy").onclick=startStudy;
+$("goRush").onclick=()=>startRush(ALL);
+$("menu").onclick=()=>{if(S&&S.iv)clearInterval(S.iv);S=null;show("s-start")};
+/* ---- luyện viết & luyện nói ---- */
+const SENT=["毎朝八時から＿＿で今日の予定を共有します。","＿＿に進捗をご報告します。","＿＿の仕事の進み具合を確認します。","来週、東京で開かれる＿＿に出展します。","展示会のブースを午後五時に＿＿します。","不足した予算を来月の売上で＿＿します。","不具合の＿＿が完了しましたので、ご報告いたします。","会議の＿＿を作成して、全員に共有します。","会議で＿＿してもよろしいでしょうか。","上司の＿＿を得てから、作業を始めます。","取締役会で＿＿を行います。","課長の＿＿として、資料を準備しました。","＿＿からのご要望を整理しました。","お客様の＿＿に丁寧に対応いたします。","納期の遅れについて、心から＿＿いたします。","取引先から見積もりの＿＿を受けました。","来週、取引先と＿＿を結びます。","市役所に道路の改善を＿＿しました。","懇親会は＿＿で終わりました。","当選が決まり、会場で＿＿が行われました。","乾杯の後、しばらく＿＿しました。","部長の発声で＿＿しました。"];
+const full=i=>SENT[i].replace("＿＿",W[i][0]);
+const norm=s=>s.normalize("NFKC").replace(/[\s。、，．,.!！?？「」]/g,"");
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{a=norm(a);b=norm(b);const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:0};
+function sayText(t){if(!hasTTS)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";if(ja)u.voice=ja;u.rate=.85;speechSynthesis.speak(u)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let D=null,rec=null;
+function stopRec(){try{if(rec)rec.abort()}catch(e){}rec=null}
+function startDrill(mode){
+  stopRec();
+  D={mode:mode,queue:shuf(ALL),c:W.map(()=>0),done:0,n:0,ok:0,miss:{},hint:0,copy:false,cur:-1,lock:false,hints:[]};
+  nextDrill();
+}
+function dhud(){
+  $("dp").textContent=(D.mode==="write"?"Luyện viết ":"Luyện nói ")+D.done+"/"+W.length;
+  $("dn").textContent="Lần thử "+(D.n+1);$("dbar").style.width=D.done/W.length*100+"%";
+}
+function nextDrill(){
+  stopRec();
+  if(D.done>=W.length)return endDrill();
+  const i=D.queue.shift(),w=W[i];
+  D.cur=i;D.lock=false;D.hint=0;D.copy=false;
+  show("s-drill");
+  $("dres").innerHTML="";$("dnx").classList.add("hide");$("heard").textContent="";$("self").classList.add("hide");
+  $("dbig").className="big sm";
+  if(D.mode==="write"){
+    $("wbox").classList.remove("hide");$("sbox").classList.add("hide");
+    D.kind=D.c[i]===0?"m":"s";
+    $("dask").textContent=D.kind==="m"?"Viết chữ kanji của từ này":"Điền từ còn thiếu vào câu";
+    $("dbig").textContent=D.kind==="m"?w[3]:SENT[i].replace("＿＿","［　　］");
+    $("dsub").textContent="";
+    D.hints=D.kind==="m"?["Hán Việt: "+w[2],"Cách đọc: "+w[1],"Chữ đầu: "+w[0][0]]:["Nghĩa của từ: "+w[3],"Cách đọc: "+w[1],"Hán Việt: "+w[2]];
+    $("dhint").disabled=false;
+    const inp=$("dinp");inp.value="";inp.disabled=false;inp.focus();
+    if(D.kind==="m"&&sound)say(i);
+  }else{
+    $("wbox").classList.add("hide");$("sbox").classList.remove("hide");
+    $("dask").textContent="Nghe câu mẫu rồi đọc to";
+    $("dbig").textContent=full(i);
+    $("dsub").innerHTML="Từ mục tiêu: <strong>"+w[0]+"</strong> ("+w[1]+") ・ "+w[3];
+    $("dmic").textContent="Bấm để nói";$("dmic").disabled=!SR;
+    if(!SR){$("heard").textContent="Trình duyệt này chưa hỗ trợ nhận diện giọng nói (nên dùng Chrome). Hãy tự đánh giá bên dưới.";$("self").classList.remove("hide")}
+    if(sound)sayText(full(i));
+  }
+  dhud();
+}
+function chk(){
+  if(!D||D.mode!=="write"||D.lock)return;
+  const i=D.cur,w=W[i],v=norm($("dinp").value);
+  if(!v)return;
+  if(D.copy){
+    if(v===w[0]){$("dres").innerHTML="<strong>Đúng, đã chép lại.</strong>";finishWrite()}
+    else $("dres").innerHTML="Chưa khớp. Gõ lại đúng: <strong>"+w[0]+"</strong>";
+    return;
+  }
+  if(v===norm(w[1])){$("dres").textContent="Bạn gõ đúng cách đọc. Hãy chọn đúng chữ kanji rồi bấm kiểm tra lại.";return}
+  D.n++;
+  if(v===w[0]){
+    D.ok++;D.c[i]++;
+    if(D.c[i]>=2)D.done++;else D.queue.splice(Math.min(D.queue.length,6),0,i);
+    $("dres").innerHTML="<strong>Đúng!</strong> "+infoLine(w);
+    if(sound)say(i);
+    finishWrite();
+  }else{
+    D.c[i]=0;D.miss[i]=(D.miss[i]||0)+1;D.queue.splice(Math.min(D.queue.length,3),0,i);D.copy=true;
+    $("dres").innerHTML="Chưa đúng. Đáp án: "+infoLine(w)+"<br>Gõ lại đáp án để ghi nhớ.";
+    $("dinp").value="";$("dinp").focus();
+    if(sound)say(i);
+  }
+  dhud();
+}
+function finishWrite(){D.lock=true;$("dinp").disabled=true;$("dnx").classList.remove("hide");$("dnx").focus()}
+function gradeSpeak(alts){
+  const i=D.cur,w=W[i],t=full(i);
+  let best=0,txt=alts[0]||"";
+  alts.forEach(a=>{const s=sim(a,t);if(s>best){best=s;txt=a}});
+  const hasW=alts.some(a=>norm(a).includes(w[0])||norm(a).includes(norm(w[1])));
+  const ok=(hasW&&best>=.6)||best>=.8;
+  D.n++;
+  $("heard").innerHTML="Máy nghe được: <strong>"+txt+"</strong> ・ Độ khớp "+Math.round(best*100)+"%"+(hasW?" ・ Có từ mục tiêu":" ・ Chưa thấy từ mục tiêu");
+  if(ok)finishSpeak(false);
+  else{D.miss[i]=(D.miss[i]||0)+1;$("dres").textContent="Chưa đạt. Nghe lại câu mẫu và thử lần nữa.";$("self").classList.remove("hide")}
+  dhud();
+}
+function finishSpeak(skip){
+  if(D.lock)return;
+  const i=D.cur;D.lock=true;D.done++;
+  if(skip)D.miss[i]=D.miss[i]||1;else D.ok++;
+  $("dres").innerHTML=(skip?"Đã bỏ qua, từ này sẽ ghi vào danh sách cần ôn. ":"<strong>Đạt!</strong> ")+infoLine(W[i]);
+  $("self").classList.add("hide");$("dnx").classList.remove("hide");$("dnx").focus();dhud();
+}
+function endDrill(){
+  stopRec();
+  const wr=D.mode==="write";
+  show("s-end");$("etitle").textContent=wr?"Hoàn thành luyện viết":"Hoàn thành luyện nói";
+  $("fscore").textContent=W.length+"/"+W.length;
+  $("facc").textContent=D.n?Math.round(D.ok/D.n*100)+"%":"0%";$("l1").textContent="Chính xác";
+  $("fcombo").textContent=D.n;$("l2").textContent="Số lần thử";
+  const m=Object.keys(D.miss).map(Number).sort((a,b)=>D.miss[b]-D.miss[a]);
+  $("fbest").textContent=m.length;$("l3").textContent="Từ từng sai";
+  $("missTitle").textContent=m.length?"Từ bạn hay sai, nên luyện lại":"Không sai từ nào. Rất tốt!";
+  $("miss").innerHTML=m.map(i=>{const w=W[i];return "<div><b>"+w[0]+"</b> "+w[1]+" (sai "+D.miss[i]+" lần)<br>"+w[2]+" ・ "+w[3]+"</div>"}).join("");
+  const mode=D.mode;$("again").textContent="Luyện lại từ đầu";$("again").onclick=()=>startDrill(mode);$("again2").classList.add("hide");
+}
+$("goWrite").onclick=()=>startDrill("write");
+$("goSpeak").onclick=()=>startDrill("speak");
+$("dchk").onclick=chk;
+$("dinp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();chk()}});
+$("dhint").onclick=()=>{if(!D||D.hint>=D.hints.length)return;D.hint++;$("dsub").textContent=D.hints.slice(0,D.hint).join(" ・ ");if(D.hint>=D.hints.length)$("dhint").disabled=true};
+$("dsay").onclick=()=>{if(!D)return;D.mode==="write"?say(D.cur):sayText(full(D.cur))};
+$("dnx").onclick=nextDrill;
+$("dmic").onclick=()=>{
+  if(!D||D.mode!=="speak"||D.lock||!SR)return;
+  stopRec();speechSynthesis.cancel();
+  rec=new SR();rec.lang="ja-JP";rec.interimResults=false;rec.maxAlternatives=3;
+  $("dmic").textContent="Đang nghe... hãy nói";$("dmic").disabled=true;
+  rec.onresult=e=>{gradeSpeak([...e.results[0]].map(a=>a.transcript))};
+  rec.onerror=e=>{$("heard").textContent=e.error==="not-allowed"?"Chưa cấp quyền micro cho trình duyệt.":"Không nghe được, hãy thử lại.";$("self").classList.remove("hide")};
+  rec.onend=()=>{if(D&&!D.lock){$("dmic").textContent="Bấm để nói";$("dmic").disabled=false}};
+  try{rec.start()}catch(err){$("dmic").textContent="Bấm để nói";$("dmic").disabled=false}
+};
+$("spass").onclick=()=>{if(D)finishSpeak(false)};
+$("sskip").onclick=()=>{if(D)finishSpeak(true)};
+const _menu=$("menu").onclick;
+function toMenu(){stopRec();if(hasTTS)speechSynthesis.cancel();D=null;_menu()}
+$("menu").onclick=toMenu;$("dmenu").onclick=toMenu;
+const bl=getBest();$("bestline").textContent=bl?"Điểm cao nhất của bạn: "+bl:"";
+</script>
+</body>
+</html>
